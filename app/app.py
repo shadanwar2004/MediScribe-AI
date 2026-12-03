@@ -8,6 +8,179 @@ from src.instruction_simplifier import (
     validate_instruction_preservation
 )
 
+from src.hindi_simplifier import generate_hindi_instruction
+
+from src.clinical_safety_validator import (
+    validate_hindi_instruction
+)
+
+import torch
+from transformers import (
+    AutoTokenizer,
+    AutoModelForCausalLM,
+    AutoModelForSeq2SeqLM
+)
+
+# -----------------------------------------
+# LOAD AI MODELS
+# -----------------------------------------
+
+@st.cache_resource
+def load_qwen_model():
+
+    model_name = "Qwen/Qwen2.5-0.5B-Instruct"
+
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+    model = AutoModelForCausalLM.from_pretrained(
+        model_name,
+        dtype=torch.float32,
+        low_cpu_mem_usage=True
+    )
+
+    model.eval()
+
+    return tokenizer, model
+
+
+@st.cache_resource
+def load_hindi_translation_model():
+
+    model_name = "Helsinki-NLP/opus-mt-en-hi"
+
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+    model = AutoModelForSeq2SeqLM.from_pretrained(
+        model_name
+    )
+
+    model.eval()
+
+    return tokenizer, model
+
+# -----------------------------------------
+# ENGLISH INSTRUCTION SIMPLIFICATION
+# -----------------------------------------
+
+def generate_english_simplification(original_text):
+
+    tokenizer, model = load_qwen_model()
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You simplify healthcare instructions into clear, "
+                "simple English. Preserve every medication name, "
+                "strength, quantity, frequency, timing and duration "
+                "exactly. Never guess ambiguous abbreviations. "
+                "If information is unclear, state that human review "
+                "is required. Do not add medical advice or facts."
+            )
+        },
+        {
+            "role": "user",
+            "content": (
+                "Simplify this instruction without changing its "
+                "clinical meaning:\n" + original_text
+            )
+        }
+    ]
+
+    prompt = tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True
+    )
+
+    inputs = tokenizer(
+        prompt,
+        return_tensors="pt",
+        truncation=True,
+        max_length=1024
+    )
+
+    with torch.inference_mode():
+
+        output = model.generate(
+            **inputs,
+            max_new_tokens=150,
+            do_sample=False
+        )
+
+    generated_text = tokenizer.decode(
+        output[0][inputs["input_ids"].shape[1]:],
+        skip_special_tokens=True
+    )
+
+    return generated_text.strip()
+
+# -----------------------------------------
+# VALIDATE ENGLISH SIMPLIFICATION
+# -----------------------------------------
+
+def validate_english_output(original_text, simplified_text):
+
+    result = validate_instruction_preservation(
+        original_text,
+        simplified_text
+    )
+
+    if result["valid"]:
+        return {
+            "status": "HUMAN REVIEW REQUIRED",
+            "valid": True,
+            "missing_markers": [],
+            "message": (
+                "Detected safety markers are preserved. "
+                "Clinical review is still mandatory."
+            )
+        }
+
+    return {
+        "status": "HUMAN REVIEW REQUIRED",
+        "valid": False,
+        "missing_markers": result["missing_markers"],
+        "message": (
+            "Potentially missing clinical information detected. "
+            "Do not use this output without human review."
+        )
+    }
+
+
+# -----------------------------------------
+# GENERATE HINDI INSTRUCTION
+# -----------------------------------------
+
+def generate_verified_hindi_output(
+    quantity,
+    strength,
+    frequency,
+    timing,
+    duration
+):
+    hindi_text = generate_hindi_instruction(
+        quantity=quantity,
+        strength=strength,
+        frequency=frequency,
+        timing=timing,
+        duration=duration
+    )
+
+    validation = validate_hindi_instruction(
+        generated_text=hindi_text,
+        quantity=quantity,
+        strength=strength,
+        frequency=frequency,
+        timing=timing,
+        duration=duration
+    )
+
+    return {
+        "hindi_text": hindi_text,
+        "validation": validation,
+        "status": "HUMAN REVIEW REQUIRED"
+    }
 
 # -----------------------------------------
 # PAGE CONFIGURATION
@@ -533,6 +706,82 @@ elif page == "Instruction Simplifier":
             )
 
             st.write("Selected language:", language)
+            
+            # -----------------------------------------
+# HINDI INSTRUCTION GENERATOR
+# -----------------------------------------
+
+st.markdown("---")
+st.markdown("### Step 3: Generate Hindi Instructions")
+
+st.caption(
+    "Enter clinically verified details. "
+    "This feature uses a controlled Hindi template, "
+    "not automatic prescription interpretation."
+)
+
+quantity = st.text_input(
+    "Quantity",
+    value="1 tablet"
+)
+
+strength = st.text_input(
+    "Medication Strength",
+    value="500 mg"
+)
+
+frequency = st.selectbox(
+    "Frequency",
+    [
+        "once daily",
+        "twice daily",
+        "three times daily",
+        "four times daily",
+        "at bedtime",
+        "as needed"
+    ]
+)
+
+timing = st.selectbox(
+    "Meal Timing",
+    [
+        "after meals",
+        "before meals",
+        "with meals"
+    ]
+)
+
+duration = st.text_input(
+    "Duration",
+    value="5 दिनों तक"
+)
+
+if st.button("Generate Hindi Instruction"):
+
+    try:
+        result = generate_verified_hindi_output(
+            quantity,
+            strength,
+            frequency,
+            timing,
+            duration
+        )
+
+        st.markdown("#### Hindi Output")
+
+        st.success(result["hindi_text"])
+
+        st.markdown("#### Safety Validation")
+
+        st.write(result["validation"])
+
+        st.warning(
+            "Human clinical review is mandatory. "
+            "This output is not an approved prescription."
+        )
+
+    except ValueError as error:
+        st.error(str(error))
 
 # -----------------------------------------
 # MODEL EVALUATION
@@ -546,51 +795,160 @@ elif page == "Model Evaluation":
     )
 
     st.markdown(
-        "Performance evaluation and comparison of language models."
+        "Evaluation of the TF-IDF based abbreviation retrieval baseline."
     )
 
     st.info(
-        "Evaluation metrics will appear here after model training "
-        "and testing."
+        "The following results are from the MeDAL validation dataset. "
+        "They represent a retrieval baseline, not a fine-tuned SLM."
     )
+
+    # -----------------------------------------
+    # DATASET INFORMATION
+    # -----------------------------------------
+
+    st.markdown("### Evaluation Dataset")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric("Training Samples", "30,000")
+
+    with col2:
+        st.metric("Validation Samples", "4,985")
+
+    with col3:
+        st.metric("Test Samples", "4,972")
+
+    st.markdown("---")
+
+    # -----------------------------------------
+    # MODEL PERFORMANCE
+    # -----------------------------------------
+
+    st.markdown("### Abbreviation Resolution Performance")
 
     col1, col2 = st.columns(2)
 
     with col1:
+        st.metric(
+            "Validation Accuracy",
+            "31.76%"
+        )
+
+    with col2:
+        st.metric(
+            "Average Similarity",
+            "0.3191"
+        )
+
+    st.caption(
+        "Model: TF-IDF vectorizer with K-Nearest Neighbors retrieval."
+    )
+
+    st.markdown("---")
+
+    # -----------------------------------------
+    # CONFIDENCE AND HUMAN REVIEW
+    # -----------------------------------------
+
+    st.markdown("### Confidence-Based Review Analysis")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Suggested Results",
+            "2,783"
+        )
+
+    with col2:
+        st.metric(
+            "Accuracy Among Suggestions",
+            "40.86%"
+        )
+
+    with col3:
+        st.metric(
+            "Human Review Required",
+            "2,202"
+        )
+
+    st.progress(0.558)
+
+    st.caption(
+        "55.82% of validation samples received suggestions at "
+        "the similarity threshold of 0.30."
+    )
+
+    st.warning(
+        "44.17% of validation samples were routed for human review. "
+        "Low-confidence predictions should not be used without "
+        "clinical verification."
+    )
+
+    st.markdown("---")
+
+    # -----------------------------------------
+    # TASK-WISE EVALUATION
+    # -----------------------------------------
+
+    st.markdown("### Task-wise Evaluation")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
         st.markdown("""
         <div class="info-card">
             <h4>Task 1: Abbreviation Resolution</h4>
             <ul>
-                <li>Exact Match Accuracy</li>
-                <li>Precision</li>
-                <li>Recall</li>
-                <li>F1 Score</li>
+                <li>TF-IDF retrieval baseline</li>
+                <li>Validation accuracy: 31.76%</li>
+                <li>Average similarity: 0.3191</li>
+                <li>Confidence-based human review</li>
             </ul>
         </div>
         """, unsafe_allow_html=True)
 
     with col2:
+
         st.markdown("""
         <div class="info-card">
             <h4>Task 2: Instruction Simplification</h4>
             <ul>
-                <li>Readability Score</li>
-                <li>Factual Consistency</li>
-                <li>Hallucination Rate</li>
-                <li>Omission Rate</li>
+                <li>Safety-marker extraction</li>
+                <li>Medication strength preservation checks</li>
+                <li>Medication quantity preservation checks</li>
+                <li>Duration and frequency checks</li>
+                <li>English/Hindi SLM generation: pending</li>
             </ul>
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown("### Baseline Comparison")
+    st.markdown("---")
 
-    st.write(
-        "We will compare the rule-based baseline, "
-        "the untrained base model and a larger open-weight "
-        "instruction model."
+    # -----------------------------------------
+    # LIMITATIONS
+    # -----------------------------------------
+
+    st.markdown("### Evaluation Limitations")
+
+    st.warning("""
+    - The reported accuracy belongs to the TF-IDF retrieval baseline.
+    - These results are not fine-tuned SLM results.
+    - MeDAL is a biomedical abbreviation dataset, not a complete
+      clinical prescription dataset.
+    - English/Hindi instruction generation has not yet been
+      integrated or evaluated.
+    - GPT-4 and LLaMA benchmark comparisons are not yet recorded.
+    - Clinical validation by qualified healthcare professionals
+      is still required.
+    """)
+
+    st.caption(
+        "MediScribe AI | Experimental evaluation | Development prototype"
     )
-
-    st.caption("No experimental results have been recorded yet.")
 
 
 # -----------------------------------------
