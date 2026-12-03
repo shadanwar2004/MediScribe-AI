@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 
 
 # ==========================================
@@ -6,14 +7,45 @@ import re
 # ==========================================
 
 DOSING_ABBREVIATIONS = [
-    "OD",
-    "BD",
-    "TDS",
-    "QID",
-    "HS",
-    "SOS",
-    "PRN"
+    "OD", "BD", "TDS", "QID", "HS", "SOS", "PRN"
 ]
+
+# Recognized wording equivalents.
+# OD is intentionally excluded because it can be ambiguous.
+
+FREQUENCY_EQUIVALENTS = {
+    "BD": ["twice daily", "two times daily"],
+    "TDS": ["three times daily", "three times a day"],
+    "QID": ["four times daily", "four times a day"],
+    "HS": ["at bedtime", "before bedtime"],
+    "SOS": ["if required", "if needed"],
+    "PRN": ["as needed", "when needed"]
+}
+
+NUMBER_WORDS = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5"
+}
+
+
+# ==========================================
+# NORMALIZE CLINICAL EXPRESSIONS
+# ==========================================
+
+def normalize_text(text):
+    text = text.lower()
+
+    for word, number in NUMBER_WORDS.items():
+        text = re.sub(
+            rf"\b{word}\b",
+            number,
+            text
+        )
+
+    return text
 
 
 # ==========================================
@@ -27,7 +59,7 @@ def extract_safety_markers(text):
 
     markers = []
 
-    # Extract medication dosing abbreviations
+    # Extract dosing abbreviations
 
     for abbreviation in DOSING_ABBREVIATIONS:
 
@@ -37,62 +69,98 @@ def extract_safety_markers(text):
             + r"(?![A-Za-z0-9])"
         )
 
-        matches = re.finditer(
-            pattern,
-            text,
-            re.IGNORECASE
-        )
-
-        for match in matches:
+        for match in re.finditer(
+            pattern, text, re.IGNORECASE
+        ):
 
             markers.append({
                 "type": "Dosing abbreviation",
-                "value": match.group()
+                "value": match.group().upper()
             })
 
-    # Extract quantities and units
+    # Extract medication strength
 
-    quantity_pattern = (
+    strength_pattern = (
         r"\b\d+(?:\.\d+)?\s*"
-        r"(?:mg|mcg|g|kg|ml|mL|"
-        r"tablet|tablets|capsule|capsules|"
-        r"units|drops)\b"
+        r"(?:mg|mcg|g|kg|ml|mL)\b"
     )
 
-    quantities = re.finditer(
-        quantity_pattern,
-        text,
-        re.IGNORECASE
+    for match in re.finditer(
+        strength_pattern, text, re.IGNORECASE
+    ):
+
+        markers.append({
+            "type": "Medication strength",
+            "value": match.group().lower().replace(" ", "")
+        })
+
+    # Extract tablet/capsule count.
+    # Supports: 1 tablet (500 mg)
+    # Also supports: one 500 mg tablet
+
+    count_pattern = (
+        r"\b(\d+|one|two|three|four|five)\s+"
+        r"(?:(?:\d+(?:\.\d+)?\s*)?"
+        r"(?:mg|mcg|g)\s+)?"
+        r"(tablets?|capsules?)\b"
     )
 
-    for match in quantities:
+    for match in re.finditer(
+        count_pattern, text, re.IGNORECASE
+    ):
+
+        number = NUMBER_WORDS.get(
+            match.group(1).lower(),
+            match.group(1)
+        )
+
+        unit = match.group(2).lower()
 
         markers.append({
             "type": "Medication quantity",
-            "value": match.group()
+            "value": f"{number} {unit}"
         })
 
-    # Extract durations
+    # Extract duration
 
     duration_pattern = (
         r"\b\d+\s*"
         r"(?:days?|weeks?|months?|hours?|minutes?)\b"
     )
 
-    durations = re.finditer(
-        duration_pattern,
-        text,
-        re.IGNORECASE
-    )
-
-    for match in durations:
+    for match in re.finditer(
+        duration_pattern, text, re.IGNORECASE
+    ):
 
         markers.append({
             "type": "Duration",
-            "value": match.group()
+            "value": match.group().lower()
         })
 
     return markers
+
+
+# ==========================================
+# CHECK EQUIVALENT DOSING EXPRESSIONS
+# ==========================================
+
+def frequency_is_preserved(abbreviation, simplified_text):
+
+    if abbreviation == "OD":
+        return False
+
+    phrases = FREQUENCY_EQUIVALENTS.get(
+        abbreviation, []
+    )
+
+    return any(
+        re.search(
+            r"\b" + re.escape(phrase) + r"\b",
+            simplified_text,
+            re.IGNORECASE
+        )
+        for phrase in phrases
+    )
 
 
 # ==========================================
@@ -110,6 +178,7 @@ def validate_instruction_preservation(
             "valid": False,
             "missing_markers": [],
             "original_markers": [],
+            "simplified_markers": [],
             "message": "Both texts are required."
         }
 
@@ -121,33 +190,49 @@ def validate_instruction_preservation(
         simplified_text
     )
 
-    original_values = [
-        marker["value"].lower()
+    original_values = Counter(
+        (
+            marker["type"],
+            marker["value"]
+        )
         for marker in original_markers
-    ]
+    )
 
-    simplified_values = [
-        marker["value"].lower()
+    simplified_values = Counter(
+        (
+            marker["type"],
+            marker["value"]
+        )
         for marker in simplified_markers
-    ]
+    )
 
     missing = []
 
-    remaining = simplified_values.copy()
+    for marker, count in original_values.items():
 
-    for marker in original_values:
+        if marker[0] == "Dosing abbreviation":
 
-        if marker in remaining:
+            abbreviation = marker[1]
 
-            remaining.remove(marker)
+            if frequency_is_preserved(
+                abbreviation,
+                simplified_text
+            ):
+                continue
 
-        else:
+        difference = count - simplified_values[marker]
 
-            missing.append(marker)
+        if difference > 0:
+
+            missing.extend(
+                [marker[1]] * difference
+            )
+
+    valid = len(missing) == 0
 
     return {
 
-        "valid": len(missing) == 0,
+        "valid": valid,
 
         "original_markers": original_markers,
 
@@ -157,7 +242,7 @@ def validate_instruction_preservation(
 
         "message": (
             "All detected safety markers were preserved."
-            if not missing
+            if valid
             else "Some important clinical markers are missing."
         )
     }
@@ -170,13 +255,13 @@ def validate_instruction_preservation(
 if __name__ == "__main__":
 
     original = (
-        "Take 500 mg medication BD after meals "
-        "for 7 days."
+        "Take 1 tablet (500 mg) BD after meals "
+        "for 5 days."
     )
 
     simplified = (
-        "Take 500 mg medication BD after meals "
-        "for 7 days."
+        "Take one 500 mg tablet twice daily "
+        "after meals for 5 days."
     )
 
     result = validate_instruction_preservation(
