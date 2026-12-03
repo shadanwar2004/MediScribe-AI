@@ -1,7 +1,18 @@
+
+from src.qwen_simplifier import (
+    simplify_english_with_qwen,
+    check_qwen_frequency_preservation
+)
+
 import streamlit as st
 
 from src.abbreviation_resolver import resolve_abbreviations
 import pandas as pd
+
+from src.knn_resolver import (
+    resolve_with_knn,
+    classify_knn_confidence
+)
 
 from src.instruction_simplifier import (
     extract_safety_markers,
@@ -492,23 +503,23 @@ elif page == "Abbreviation Resolver":
     )
 
     st.write(
-        "Identify clinical abbreviations and examine "
-        "their possible meanings using context."
+        "Identify clinical abbreviations using "
+        "rule-based detection and Kaggle-trained "
+        "TF-IDF KNN retrieval."
     )
 
     st.warning(
-        "Rule-based baseline demonstration. "
-        "Clinical results require clinician verification."
+        "Experimental retrieval system. Similarity "
+        "does not guarantee clinical correctness. "
+        "All results require clinician verification."
     )
 
     clinical_text = st.text_area(
         "Enter Clinical Notes",
-
         placeholder=(
             "Example: Patient c/o SOB for 3 days, "
             "with h/o DM2."
         ),
-
         height=160
     )
 
@@ -519,25 +530,26 @@ elif page == "Abbreviation Resolver":
 
         if clinical_text.strip():
 
-            results = resolve_abbreviations(
+            # RULE-BASED RESOLUTION
+            st.markdown("### 1. Rule-Based Results")
+
+            rule_results = resolve_abbreviations(
                 clinical_text
             )
 
-            if results:
+            if rule_results:
 
-                st.markdown("### Resolution Results")
-
-                df = pd.DataFrame(results)
+                rule_df = pd.DataFrame(rule_results)
 
                 st.dataframe(
-                    df,
+                    rule_df,
                     use_container_width=True,
                     hide_index=True
                 )
 
                 review_count = sum(
                     item["Review Required"]
-                    for item in results
+                    for item in rule_results
                 )
 
                 st.metric(
@@ -545,24 +557,85 @@ elif page == "Abbreviation Resolver":
                     review_count
                 )
 
-                if review_count > 0:
+            else:
+
+                st.info(
+                    "No supported abbreviations detected "
+                    "by the rule-based resolver."
+                )
+
+            # KAGGLE-TRAINED KNN RETRIEVAL
+            st.divider()
+
+            st.markdown(
+                "### 2. Kaggle-Trained KNN Retrieval"
+            )
+
+            try:
+
+                with st.spinner(
+                    "Searching MeDAL training examples..."
+                ):
+
+                    knn_results = resolve_with_knn(
+                        clinical_text
+                    )
+
+                    confidence_result = (
+                        classify_knn_confidence(
+                            knn_results,
+                            threshold=0.30
+                        )
+                    )
+
+                if knn_results:
+
+                    st.write(
+                        "Closest matching examples "
+                        "from the MeDAL training dataset:"
+                    )
+
+                    knn_df = pd.DataFrame(knn_results)
+
+                    knn_df["similarity"] = (
+                        knn_df["similarity"] * 100
+                    ).round(2).astype(str) + "%"
+
+                    st.dataframe(
+                        knn_df,
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+                    st.markdown("### Retrieval Assessment")
+
+                    st.metric(
+                        "Best Similarity",
+                        f"{confidence_result['confidence'] * 100:.2f}%"
+                    )
+
+                    st.info(
+                        confidence_result["message"]
+                    )
 
                     st.warning(
-                        "Some abbreviations are ambiguous "
-                        "or require clinical verification."
+                        "KNN results are similar training examples, "
+                        "not confirmed clinical interpretations. "
+                        "A healthcare professional must verify "
+                        "the abbreviation and its meaning."
                     )
 
                 else:
 
-                    st.success(
-                        "Recognized abbreviations found. "
-                        "Clinician verification is still required."
+                    st.warning(
+                        "No matching training examples found. "
+                        "Human review is required."
                     )
 
-            else:
+            except Exception as e:
 
-                st.info(
-                    "No supported abbreviations detected."
+                st.error(
+                    f"KNN retrieval error: {str(e)}"
                 )
 
         else:
@@ -570,7 +643,6 @@ elif page == "Abbreviation Resolver":
             st.error(
                 "Please enter clinical notes first."
             )
-
 # -----------------------------------------
 # INSTRUCTION SIMPLIFIER
 # -----------------------------------------
@@ -590,71 +662,220 @@ elif page == "Instruction Simplifier":
     )
 
     st.warning(
-        "The trained SLM is not connected yet. "
-        "This page currently provides a safety-checking baseline."
+        "Qwen2.5-0.5B-Instruct is an experimental model. "
+        "All generated instructions require clinical review."
     )
 
     st.markdown("### Step 1: Original Instructions")
 
     original_text = st.text_area(
         "Enter Original Clinical Instructions",
-
         placeholder=(
-            "Example: Take the prescribed medication "
-            "for 7 days. Return for follow-up after 7 days."
+            "Example: Take 1 tablet (500 mg) BD "
+            "after meals for 5 days."
         ),
-
         height=150,
-
         key="original_instructions"
     )
 
-    st.markdown("### Step 2: Simplified Instructions")
+    st.markdown("### Step 2: Generate Simplified Instructions")
 
     language = st.selectbox(
         "Select Language",
-
-        [
-            "English",
-            "Hindi"
-        ]
+        ["English", "Hindi"],
+        key="simplifier_language"
     )
 
-    simplified_text = st.text_area(
-        "Enter Simplified Instructions for Checking",
+    if language == "English":
 
-        placeholder=(
-            "Enter the proposed simplified instructions here."
-        ),
+        if st.button(
+            "Generate with Qwen SLM",
+            type="primary"
+        ):
 
-        height=150,
+            if not original_text.strip():
 
-        key="simplified_instructions"
-    )
+                st.error("Please enter the original instructions.")
 
-    st.caption(
-        "Until SLM integration, the proposed rewrite must "
-        "be entered manually for safety checking."
-    )
+            else:
 
-    if st.button(
-        "Check Instruction Preservation",
-        type="primary"
-    ):
+                try:
+
+                    with st.spinner(
+                        "Generating simplified instructions with Qwen..."
+                    ):
+
+                        qwen_output = simplify_english_with_qwen(
+                            original_text
+                        )
+
+                    st.session_state["qwen_output"] = qwen_output
+
+                    st.markdown("### Qwen Generated Instructions")
+
+                    st.write(qwen_output)
+
+                    st.markdown("### Clinical Frequency Safety Check")
+
+                    frequency_result = check_qwen_frequency_preservation(
+                        original_text,
+                        qwen_output
+                    )
+
+                    if frequency_result["passed"]:
+
+                        st.success(
+                            "Frequency abbreviations passed the automated check. "
+                            "Clinician verification is still required."
+                        )
+
+                    else:
+
+                        st.error(
+                            "SAFETY CHECK FAILED — Do not use this generated instruction."
+                        )
+
+                        if frequency_result["missing_frequencies"]:
+
+                            st.write(
+                                "Frequency information not preserved:",
+                                frequency_result["missing_frequencies"]
+                            )
+
+                        if frequency_result["ambiguous_abbreviations"]:
+
+                            st.write(
+                                "Ambiguous abbreviations requiring review:",
+                                frequency_result["ambiguous_abbreviations"]
+                            )
+
+                    st.warning(
+                        "This automated check is limited to selected frequency "
+                        "abbreviations. It does not establish clinical safety."
+                    )
+
+                except Exception as e:
+
+                    st.error(
+                        f"Qwen generation failed: {str(e)}"
+                    )
+
+        simplified_text = st.text_area(
+            "Review or Edit Generated Instructions",
+            value=st.session_state.get("qwen_output", ""),
+            height=150,
+            key="english_review_output"
+        )
+
+    else:
+
+        st.markdown("### Structured Hindi Instruction Generator")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            quantity = st.text_input(
+                "Quantity",
+                placeholder="1 tablet"
+            )
+
+            strength = st.text_input(
+                "Medication Strength",
+                placeholder="500 mg"
+            )
+
+            frequency = st.selectbox(
+                "Frequency",
+                [
+                    "once daily",
+                    "twice daily",
+                    "three times daily",
+                    "four times daily",
+                    "at bedtime",
+                    "as needed"
+                ]
+            )
+
+        with col2:
+
+            timing = st.selectbox(
+    "Meal Timing",
+    ["after meals", "before meals", "with meals"],
+    key="hindi_meal_timing_generator"
+            )
+
+            duration = st.text_input(
+                "Duration",
+                placeholder="5 days"
+            )
+
+        if st.button(
+            "Generate Hindi Instruction",
+            type="primary"
+        ):
+
+            try:
+
+                hindi_output = generate_hindi_instruction(
+                    quantity,
+                    strength,
+                    frequency,
+                    timing,
+                    duration
+                )
+
+                st.session_state["hindi_output"] = hindi_output
+
+            except ValueError as e:
+
+                st.error(str(e))
+
+        simplified_text = st.text_area(
+            "Generated Hindi Instruction",
+            value=st.session_state.get("hindi_output", ""),
+            height=120,
+            key="hindi_review_output"
+        )
+
+        if simplified_text and original_text.strip():
+
+            hindi_result = validate_hindi_instruction(
+                simplified_text,
+                quantity,
+                strength,
+                frequency,
+                timing,
+                duration
+            )
+
+            st.markdown("### Hindi Safety Verification")
+
+            st.write("Validation status:", hindi_result["status"])
+
+            if hindi_result["safe_to_display_as_approved"]:
+
+                st.success(hindi_result["message"])
+
+            else:
+
+                st.warning(hindi_result["message"])
+
+    st.divider()
+
+    st.markdown("### Step 3: Instruction Preservation Check")
+
+    if st.button("Check Instruction Preservation"):
 
         if not original_text.strip():
 
-            st.error(
-                "Please enter the original instructions."
-            )
+            st.error("Please enter the original instructions.")
 
         elif not simplified_text.strip():
 
-            st.error(
-                "Please enter the proposed simplified instructions."
-            )
+            st.error("Please generate or enter simplified instructions.")
 
-        else:
+        elif language == "English":
 
             result = validate_instruction_preservation(
                 original_text,
@@ -663,23 +884,12 @@ elif page == "Instruction Simplifier":
 
             st.markdown("### Safety Verification Results")
 
-            original_markers = result["original_markers"]
-
-            if original_markers:
-
-                st.markdown("#### Original Clinical Markers")
+            if result["original_markers"]:
 
                 st.dataframe(
-                    pd.DataFrame(original_markers),
+                    pd.DataFrame(result["original_markers"]),
                     use_container_width=True,
                     hide_index=True
-                )
-
-            else:
-
-                st.info(
-                    "No supported dosing, quantity or duration "
-                    "markers were detected."
                 )
 
             if result["valid"]:
@@ -699,13 +909,18 @@ elif page == "Instruction Simplifier":
                     result["missing_markers"]
                 )
 
-            st.warning(
-                "Passing this check does not establish clinical "
-                "equivalence, factual consistency or completeness. "
-                "A clinician must review every proposed rewrite."
+        else:
+
+            st.info(
+                "Hindi output is checked against the structured "
+                "dosage, frequency, timing and duration fields."
             )
 
-            st.write("Selected language:", language)
+    st.warning(
+        "Automated checks cannot establish clinical equivalence "
+        "or guarantee that all medical information is preserved. "
+        "Every output requires qualified clinician review."
+    )
             
             # -----------------------------------------
 # HINDI INSTRUCTION GENERATOR
@@ -739,7 +954,8 @@ frequency = st.selectbox(
         "four times daily",
         "at bedtime",
         "as needed"
-    ]
+    ],
+    key="hindi_frequency_generator"
 )
 
 timing = st.selectbox(
@@ -932,19 +1148,27 @@ elif page == "Model Evaluation":
     # LIMITATIONS
     # -----------------------------------------
 
-    st.markdown("### Evaluation Limitations")
+    st.markdown("### Limitations")
 
-    st.warning("""
-    - The reported accuracy belongs to the TF-IDF retrieval baseline.
-    - These results are not fine-tuned SLM results.
-    - MeDAL is a biomedical abbreviation dataset, not a complete
-      clinical prescription dataset.
-    - English/Hindi instruction generation has not yet been
-      integrated or evaluated.
-    - GPT-4 and LLaMA benchmark comparisons are not yet recorded.
-    - Clinical validation by qualified healthcare professionals
-      is still required.
-    """)
+    st.warning(
+        """
+        - The abbreviation resolver uses rule-based detection and
+          TF-IDF KNN retrieval. It is not a clinically validated SLM.
+        - The KNN validation accuracy is 31.76% on the evaluated
+          MeDAL validation dataset.
+        - Similarity scores are not calibrated confidence probabilities.
+        - Qwen2.5-0.5B-Instruct was tested experimentally for
+          instruction simplification. Its output may change or omit
+          clinically important dosage information.
+        - Hindi output uses a controlled template for supported
+          structured instructions, not a validated general-purpose
+          medical translation model.
+        - Automated safety checks are basic checks and cannot replace
+          clinical review.
+        - All outputs require verification by qualified healthcare
+          professionals before use.
+        """
+    )
 
     st.caption(
         "MediScribe AI | Experimental evaluation | Development prototype"
