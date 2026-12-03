@@ -1,203 +1,53 @@
-# MediScribe AI
-## Healthcare Small Language Model Research Prototype
+# MediScribe AI — Project Report
+**AI Engineer Trainee | Small Language Models (Healthcare)**
 
-### 1. Abstract
+## 1. Objective and scope
+MediScribe AI is an experimental local prototype addressing two tasks from the assignment: (1) resolve clinical abbreviations using sentence context and (2) simplify discharge instructions in English and one Indian language. The intended workflow is human-in-the-loop: a qualified clinician must check every output. This submission reports completed work and clearly identifies uncompleted requirements.
 
-MediScribe AI is an experimental healthcare language-support prototype
-designed to explore contextual clinical abbreviation resolution and
-English-to-Hindi patient instruction translation.
+## 2. Data and preparation
+The abbreviation-resolution workflow used a prepared MeDAL subset with 30,000 training samples, 4,985 validation samples and 4,972 test samples. A split-ID check recorded zero overlap between the prepared splits. The project also contains an authored 100-item abbreviation test set covering 20 abbreviations with five contexts each, including Indian clinical shorthand (for example BD, TDS, QID, HS, SOS, PRN and OD). The CSV includes context, expected expansion, category/data type and a clinician-review indicator.
 
-The project investigates how lightweight NLP and language models can
-support healthcare communication while keeping sensitive information
-within controlled environments.
+No real patient records should be used. The exact MeDAL source record, download date and licence/terms must be checked against the downloaded source documentation and entered before final submission; these details are not asserted here because they have not been verified in the available project record. The 100-item set is an authored test set, not a scored result set unless predictions are evaluated against its labels.
 
-The prototype uses de-identified biomedical data and synthetic
-clinical examples. It is not clinically validated and is not intended
-for independent clinical decision-making.
+## 3. Method
+### Task 1: contextual abbreviation resolution
+A TF-IDF vectorizer represents text and a K-Nearest Neighbors retrieval model returns candidate expansions. Rule-based handling supports selected abbreviations and human review is used for uncertain cases. This is a retrieval baseline, not a fine-tuned language model.
 
-### 2. Problem Statement and Objectives
+### Task 2: instruction simplification
+Qwen2.5-0.5B-Instruct was integrated experimentally for English simplification without fine-tuning. A separate controlled Hindi template generates outputs for supported structured fields; it is not a general-purpose medical translation model. Basic safety checks inspect selected markers such as medication quantity, strength, duration and frequency. These checks are limited and cannot guarantee semantic equivalence.
 
-Clinical abbreviations may have different meanings depending on their
-context. Unclear abbreviations can create communication difficulties
-between healthcare professionals and patients.
-
-Patient instructions may also be difficult to understand, particularly
-when they are written in technical English.
-
-The objectives are:
-- Build a contextual abbreviation retrieval prototype.
-- Explore English-to-Hindi patient instruction translation.
-- Evaluate retrieval performance using a biomedical dataset.
-- Create a synthetic clinical abbreviation reference test set.
-- Introduce confidence-based suggestions and mandatory human review.
-- Demonstrate the components through a Streamlit interface.
-
-### 3. Dataset and Preprocessing
-
-The MeDAL dataset was used as the biomedical abbreviation source.
-It contains medical abstracts, abbreviation locations and expansion
-labels.
-
-A prepared sample was created:
-
-| Split | Records |
+## 4. Results
+| Evaluation | Recorded result |
 |---|---:|
-| Training | 30,000 |
-| Validation | 4,985 |
-| Testing | 4,972 |
-
-Preprocessing included:
-- Extracting abbreviation context.
-- Preparing input and target text.
-- Removing duplicate records.
-- Removing abstract-ID overlap between splits.
-- Checking missing values and dataset consistency.
-
-A separate synthetic clinical reference dataset containing 100 cases
-across 20 abbreviations was also created.
-
-MeDAL is a biomedical abstract dataset and does not directly represent
-Indian prescriptions or hospital discharge instructions.
-
-### 4. Methodology and System Architecture
-
-The prototype contains the following components.
-
-#### 4.1 Abbreviation Resolver
-
-A word-level TF-IDF vectorizer converts abbreviation and context
-text into numerical features.
-
-A cosine-distance nearest-neighbour model retrieves similar examples
-from the training dataset and returns candidate expansions.
-
-The resolver is a retrieval baseline, not a fine-tuned language model.
-
-#### 4.2 Confidence and Human Review
-
-The system calculates similarity from cosine distance.
-
-An experimental threshold of 0.30 was used to demonstrate
-confidence-based routing.
-
-The similarity score is not a calibrated probability and cannot
-guarantee correctness. Clinician verification remains mandatory.
-
-#### 4.3 Language Model Exploration
-
-Google FLAN-T5 Small was downloaded and loaded successfully.
-Zero-shot experiments showed limitations in following medical
-simplification instructions.
-
-Fine-tuning was not completed. Therefore, no fine-tuned FLAN-T5
-performance is claimed.
-
-#### 4.4 Hindi Translation
-
-A multilingual translation model was loaded and integrated to
-translate English patient instructions into Hindi.
-
-Example outputs were generated and inspected. Translation quality,
-factual consistency and clinical safety have not been independently
-validated.
-
-#### 4.5 Application Interface
-
-A Streamlit application provides:
-- Clinical abbreviation retrieval.
-- Candidate expansion display.
-- Similarity scores and clinician-review warnings.
-- English-to-Hindi translation.
-
-A temporary Cloudflare tunnel was used to demonstrate the application.
-
-### 5. Experimental Results
-
-#### 5.1 TF-IDF Retrieval Evaluation
-
-| Metric | Result |
-|---|---:|
-| Validation records | 4,985 |
-| Top-1 validation accuracy | 31.76% |
+| MeDAL train / validation / test | 30,000 / 4,985 / 4,972 |
+| TF-IDF/KNN validation accuracy | 31.76% |
 | Average similarity | 0.3191 |
-| Similarity threshold | 0.30 |
-| Suggestions generated | 2,783 |
+| Suggestions at similarity threshold 0.30 | 2,783 |
 | Accuracy among suggestions | 40.86% |
-| Mandatory human-review cases | 2,202 |
-| Human-review percentage | 44.17% |
+| Routed for human review | 2,202 (44.17%) |
+| Authored abbreviation test set | 100 items |
 
-These results show that contextual retrieval can identify candidate
-expansions, but prediction errors remain substantial.
+The retrieval baseline has limited accuracy. Similarity values are not calibrated confidence probabilities. The suggestion subset also has low measured accuracy, so suggestions must be treated as candidates for review, not reliable clinical answers.
 
-#### 5.2 Synthetic Clinical Reference Evaluation
+A documented simplification failure changed “BD” (twice daily) to “every day”; the frequency-preservation check flagged the mismatch. This is a concrete example of a clinically important failure and supports mandatory human review.
 
-| Metric | Result |
-|---|---:|
-| Test cases | 100 |
-| Correct reference matches | 100 |
-| Accuracy | 100% |
+## 5. Safety, limitations and incomplete evaluation
+The following assignment requirements were not completed and are not claimed as results:
+- Qwen fine-tuning or LoRA/QLoRA training; no trained adapter or merged weights are available.
+- Full comparison of three baselines (untrained base model, 7B–14B open model and simple non-model baseline). Only the TF-IDF/KNN retrieval baseline is reported.
+- Readability score, factual-consistency percentage and omission rate.
+- A complete 20–30-prompt adversarial evaluation.
+- GPU memory measurement and CPU tokens-per-second measurement.
+- Comprehensive English/Hindi evaluation.
+- Demo recording, unless separately supplied with the submission.
 
-This test uses a predefined synthetic abbreviation mapping.
-It validates the reference lookup component on its constructed test
-cases, not the generalisation or clinical accuracy of the MeDAL model.
+The system is not for diagnosis, treatment recommendation or medication decision-making. It must not add, remove or change dose, route, frequency, duration or other clinical facts. Ambiguous shorthand requires clinician clarification. Automated checks are basic string/marker checks and do not replace clinical validation.
 
-#### 5.3 Safety Evaluation
+## 6. Reproducibility and artifacts
+The repository includes the Streamlit application, source modules, TF-IDF/KNN artifacts, prepared dataset files, Kaggle notebook, requirements file and 100-item CSV. See `README.md` for local setup and launch instructions. A clean-machine offline installation has not been fully verified; the Qwen model may require a prior model-cache download.
 
-All 100 synthetic reference cases were routed for clinician review.
-No automatic clinical authorization was permitted.
+## 7. Conclusion
+The completed work is a functional development prototype with a prepared MeDAL retrieval baseline, a 100-item authored abbreviation set, experimental English simplification, a controlled Hindi template and basic safety checks. It does not satisfy the fine-tuned SLM or complete evaluation requirements. Results are intentionally reported as partial, and the prototype is not clinically validated.
 
-The system also demonstrated context-sensitive review routing
-for ambiguous and unknown abbreviations.
-
-### 6. Limitations
-
-- MeDAL is based on biomedical abstracts rather than clinical
-  prescription records.
-- The retrieval model has limited validation accuracy.
-- Similarity scores are not calibrated confidence probabilities.
-- FLAN-T5 Small was loaded but not fine-tuned.
-- Hindi translation has not undergone formal clinical evaluation.
-- The synthetic test set is limited and cannot represent all
-  real-world clinical scenarios.
-- No direct benchmark against published GPT-4 or LLaMA results
-  was completed in this prototype.
-- No real-world clinical deployment or DPDP compliance audit
-  has been performed.
-
-### 7. Privacy and Safety
-
-Only de-identified biomedical data and synthetic clinical examples
-were used in this prototype.
-
-No real patient records should be entered into the demonstration.
-
-The application is an experimental research tool. It must not be
-used for diagnosis, medication selection, dosage decisions or
-independent patient-care decisions.
-
-Qualified healthcare professionals must verify abbreviation
-expansions and translated instructions before clinical use.
-
-### 8. Future Scope
-
-- Fine-tune a small language model using suitable instruction data.
-- Expand Indian clinical abbreviation coverage.
-- Develop a larger independently reviewed clinical test set.
-- Evaluate factual consistency and omission rates in translations.
-- Conduct human evaluation with qualified healthcare professionals.
-- Compare results with published GPT-4 and LLaMA benchmarks using
-  comparable datasets and evaluation protocols.
-- Explore secure local deployment in hospital environments.
-
-### 9. Conclusion
-
-MediScribe AI demonstrates a prototype combining biomedical text
-retrieval, synthetic clinical reference lookup, multilingual
-translation and human-review routing.
-
-The experiments establish a functional proof of concept, while
-also highlighting the limitations of retrieval accuracy and the
-need for stronger clinical evaluation.
-
-The system prioritises clinician oversight and responsible use
-rather than autonomous clinical decisions.
+## Appendix: data-source record to verify
+Before final submission, fill in the verified source metadata for MeDAL: exact source/repository or Zenodo record, download date, licence/terms, and any preprocessing performed. Do not guess these details.

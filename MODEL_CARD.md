@@ -1,77 +1,38 @@
-# MediScribe AI — Model Card
+# MediScribe AI — Model/System Card
 
-## 1. Model Overview
-Project: MediScribe AI
-Task: Clinical abbreviation retrieval and bilingual patient instruction support.
-Language: English and Hindi.
-Status: Experimental research prototype.
+**Version:** Development prototype  
+**Status:** Experimental; not clinically validated  
+**Intended domain:** Healthcare documentation assistance research
 
-## 2. Intended Use
-- Assist with contextual clinical abbreviation exploration.
-- Retrieve possible abbreviation expansions from biomedical text.
-- Generate experimental English-to-Hindi translations of patient instructions.
-- Support research into locally deployable small language models.
+## System overview
+MediScribe AI combines:
+- Rule-based abbreviation handling and TF-IDF + KNN retrieval for contextual abbreviation suggestions.
+- Experimental Qwen2.5-0.5B-Instruct integration for English instruction simplification (pretrained model; no project fine-tuning).
+- A controlled Hindi template for selected structured instructions.
+- Basic marker-preservation checks for selected medication details.
 
-## 3. Models and Components
-- Abbreviation resolver: Word-level TF-IDF with cosine nearest-neighbour retrieval.
-- Biomedical dataset: MeDAL.
-- Language model: FLAN-T5 Small (loaded; fine-tuning not completed).
-- Hindi translation: Multilingual translation model.
-- Interface: Streamlit.
+## Intended use
+Research and demonstration of clinical abbreviation resolution and patient-instruction simplification with mandatory clinician review. Not for direct patient care.
 
-## 4. Dataset
-MeDAL de-identified biomedical abbreviation dataset.
-Prepared sample:
-- Training: 30,000 records
-- Validation: 4,985 records
-- Test: 4,972 records
+## Prohibited use
+Do not use for diagnosis, treatment selection, prescribing, dose calculation, medication changes, emergency triage or autonomous patient communication. Never rely on output without qualified clinician review.
 
-A separate 100-item synthetic clinical abbreviation test set was created.
-The synthetic reference evaluation achieved 100% accuracy using the
-explicit reference mapping. This is not evidence of clinical accuracy.
+## Data
+The abbreviation workflow used a prepared MeDAL subset (30,000 train / 4,985 validation / 4,972 test) and an authored 100-item abbreviation test set. No real patient records should be used. Exact external dataset source, download date and licence/terms require verification from the source record before publication.
 
-## 5. Evaluation
-TF-IDF validation accuracy: 31.76%.
-Average validation similarity: 0.3191.
-At similarity threshold 0.30:
-- Suggestions: 2,783
-- Accuracy among suggestions: 40.86%
-- Routed for mandatory review: 2,202 (44.17%)
+## Evaluation
+- TF-IDF/KNN validation accuracy: 31.76%.
+- Average similarity: 0.3191 (not a calibrated probability).
+- At threshold 0.30: 2,783 suggestions; accuracy among suggestions 40.86%; 2,202 cases routed for human review (44.17%).
+- A simplification test exposed a frequency error: BD (twice daily) was rendered as every day and the basic safety check flagged the mismatch.
 
-The similarity score is not a calibrated probability.
+No complete readability, factual-consistency, omission-rate, adversarial-prompt, GPU-memory, CPU-throughput or comprehensive bilingual evaluation is available. No full three-baseline comparison is available.
 
-Synthetic clinical reference evaluation:
-- Test cases: 100
-- Reference matches: 100
-- Accuracy: 100%
+## Limitations and risks
+The retrieval baseline has low validation accuracy. Abbreviation meanings depend on context and regional practice. Similarity is not calibrated confidence. The Qwen integration is not fine-tuned and may omit or alter clinical facts. Hindi output is template-based and limited to supported structured inputs. Basic checks cannot detect every semantic error.
 
-This evaluation uses a predefined synthetic reference mapping and does
-not establish real-world clinical performance.
+## Human oversight and safety
+Every output must be checked by a qualified healthcare professional against the original source. If an abbreviation or instruction is ambiguous, do not guess; request clarification. Never change medication dose, strength, route, frequency, duration or warnings.
 
-## 6. Limitations
-- MeDAL contains biomedical abstracts, not real-world prescriptions.
-- Indian prescription abbreviations can be ambiguous.
-- The retrieval model can return incorrect candidates.
-- FLAN-T5 Small was loaded but not fine-tuned.
-- Translation quality and clinical factual consistency have not been
-  independently validated.
-- The system has not undergone clinical validation.
-
-## 7. Safety
-This prototype must not be used for diagnosis, prescribing, dosage
-decisions, or independent patient-care decisions.
-
-Every abbreviation expansion and translated instruction requires
-qualified clinician review before any clinical use.
-
-No real patient information should be entered.
-
-## 8. Privacy
-The prototype uses de-identified biomedical data and synthetic
-clinical examples. It is intended for local or controlled research
-deployment. No claim of DPDP compliance or production security
-certification is made.
-
-## 9. Development Status
-Research prototype and assignment submission.
-Not approved for clinical deployment.
+## Model artifacts
+The available learned/retrieval artifacts are the TF-IDF vectorizer and KNN retrieval model. No fine-tuned SLM adapter or merged weights were produced.

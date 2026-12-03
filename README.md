@@ -1,119 +1,92 @@
 # MediScribe AI
-### Healthcare Small Language Model Prototype
+**Healthcare Documentation Assistant — Experimental Development Prototype**
 
-## 1. Project Overview
+MediScribe AI is a local prototype for two healthcare-documentation tasks:
+1. Contextual clinical abbreviation resolution.
+2. Simplification of patient discharge instructions in English, with a controlled Hindi template for supported structured inputs.
 
-MediScribe AI is a prototype designed to explore contextual clinical
-abbreviation resolution and bilingual patient-instruction simplification
-in English and Hindi.
+> **Safety notice:** This is a research/development prototype, not a medical device or a clinical decision-support system. It must not be used to diagnose, prescribe, calculate or modify doses, or make treatment decisions. Every output requires review by a qualified healthcare professional.
 
-The project explores lightweight NLP and language-model components
-for potential local deployment in healthcare environments.
+## Current implementation
 
-This is an experimental prototype, not a clinically validated medical
-system.
+### Task 1 — Abbreviation resolution
+- Rule-based abbreviation handling combined with TF-IDF vectorization and K-Nearest Neighbors (KNN) retrieval.
+- MeDAL data preparation: 30,000 training, 4,985 validation and 4,972 test samples.
+- Reported validation accuracy: **31.76%**.
+- Average similarity: **0.3191**.
+- At a similarity threshold of 0.30: 2,783 suggestions; accuracy among suggestions 40.86%; 2,202 samples routed for human review (reported as 44.17%).
+- Similarity is not a calibrated probability. The modest accuracy means predictions must not be trusted without review.
 
-## 2. Objectives
+### Task 2 — Instruction simplification
+- Experimental local integration of Qwen2.5-0.5B-Instruct for English simplification; no fine-tuning or LoRA training was completed.
+- Basic preservation checks inspect selected medication markers such as quantity, strength, duration and frequency.
+- A controlled Hindi template supports selected structured inputs. It is not a general-purpose or clinically validated medical translation model.
+- An observed failure changed “BD” (twice daily) to “every day”; the safety check flagged the frequency loss. This illustrates why outputs must be reviewed.
 
-- Explore clinical abbreviation resolution.
-- Retrieve possible medical abbreviation expansions using MeDAL.
-- Support English-to-Hindi patient instruction translation.
-- Simplify patient instructions using language models.
-- Identify uncertain results and require clinician review.
-- Evaluate model performance using synthetic test cases.
+## Repository contents
+- `app/app.py` — Streamlit interface.
+- `src/` — abbreviation resolution, simplification and basic safety-check modules.
+- `models/` — TF-IDF/KNN model and vectorizer artifacts.
+- `datasets/model_ready/` — prepared MeDAL training data.
+- `mediscribe_100_item_test_set.csv` — project-created 100-item abbreviation test set.
+- `mediscribe-ai-training.ipynb` — Kaggle training/data-preparation notebook.
+- `requirements.txt` — Python dependencies.
+- `PROJECT_REPORT.md` — project report.
+- `MODEL_CARD.md` — model/system card.
 
-## 3. Technologies
+## Run locally
+Use Python 3.11 where possible.
 
-- Python
-- Pandas and NumPy
-- Scikit-learn
-- TF-IDF and Nearest Neighbors
-- Hugging Face Transformers
-- FLAN-T5 Small
-- Multilingual Translation Model
-- Kaggle Notebooks
+```bash
+python -m venv .venv
+```
 
-## 4. Dataset
+Windows PowerShell:
+```powershell
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -m streamlit run app/app.py --server.address 127.0.0.1 --server.port 8502
+```
 
-MeDAL was used as the biomedical abbreviation dataset.
+Open `http://127.0.0.1:8502` in a browser.
 
-A sampled dataset was prepared:
+The Qwen model may need to be downloaded and cached before an offline run. The project has not been verified as a fully offline, clean-machine installation; verify model availability and package compatibility in the target environment.
 
-| Split | Records |
+## Evaluation summary
+
+| Item | Result |
 |---|---:|
-| Training | 30,000 |
-| Validation | 4,985 |
-| Testing | 4,972 |
-
-The MeDAL dataset contains biomedical research text.
-It does not represent Indian prescriptions or discharge instructions.
-
-A separate 100-item synthetic clinical abbreviation test set
-was created for functional reference-lookup testing.
-
-## 5. Experimental Results
-
-### MeDAL TF-IDF Baseline
-
-| Metric | Result |
-|---|---:|
-| Validation accuracy | 31.76% |
+| MeDAL training samples | 30,000 |
+| MeDAL validation samples | 4,985 |
+| MeDAL test samples | 4,972 |
+| TF-IDF/KNN validation accuracy | 31.76% |
 | Average similarity | 0.3191 |
-| Suggestion accuracy at threshold 0.30 | 40.86% |
+| Suggestions at threshold 0.30 | 2,783 |
+| Accuracy among suggestions | 40.86% |
+| Routed for human review | 2,202 (44.17%) |
+| Own abbreviation test set | 100 items |
 
-### Synthetic Clinical Reference Lookup
+The 100-item set is an authored test set; it is not evidence of 100-item model accuracy unless predictions are run and scored against its expected labels.
 
-| Metric | Result |
-|---|---:|
-| Synthetic test cases | 100 |
-| Correct reference lookups | 100 |
-| Reference lookup accuracy | 100% |
-| Mandatory clinician review | 100 |
-| Automatic authorization | 0 |
+## Known limitations and incomplete requirements
+- No Qwen fine-tuning, LoRA/QLoRA training, or fine-tuned adapter/merged weights.
+- The three-baseline comparison required by the assignment was not completed. The implemented TF-IDF/KNN system is the simple retrieval baseline; comparisons against an untrained base model and a 7B–14B open model are not reported.
+- Readability, factual-consistency and omission-rate metrics were not calculated.
+- A complete 20–30-prompt adversarial evaluation was not completed.
+- GPU memory and CPU tokens/second were not measured.
+- Comprehensive bilingual evaluation was not completed.
+- A demo recording is not included unless separately added by the submitter.
+- Dataset source download date and exact licence/terms must be verified from the source record before final submission; do not infer or invent them.
 
-The 100% result is a dictionary lookup against a synthetic test set
-created using the same reference definitions. It is not independent
-clinical validation or trained-model accuracy.
+## Data and privacy
+The project used the prepared MeDAL subset and a project-created 100-item abbreviation set. No real patient records should be added. Record the exact source, download date and licence/terms for every external dataset in the final report appendix after verifying the source documentation.
 
-## 6. Safety and Human Review
+## Responsible use
+- Do not use outputs directly for patient care.
+- Do not alter medication dose, route, frequency, duration or other clinical instructions based on generated text.
+- Escalate ambiguous abbreviations (especially context-dependent shorthand such as OD) to a clinician.
+- Human review is mandatory. The automated checks are limited and do not establish clinical safety.
 
-- Every result requires clinician verification.
-- Ambiguous abbreviations are flagged for context review.
-- Unknown abbreviations are not automatically expanded.
-- No output is authorized for independent clinical use.
-- MeDAL retrieval candidates are treated as suggestions only.
-
-## 7. Bilingual Capability
-
-The prototype includes an English-to-Hindi translation component.
-Translation examples were tested, but clinical translation quality
-has not been independently validated.
-
-## 8. Limitations
-
-- MeDAL is a biomedical research dataset, not a prescription dataset.
-- The TF-IDF baseline has limited exact-match performance.
-- Synthetic test results do not establish clinical reliability.
-- Language-model outputs may contain errors or omissions.
-- Human evaluation is required before any real-world use.
-
-## 9. Privacy and Responsible Use
-
-The prototype uses public biomedical data and synthetic examples.
-No real patient records should be uploaded or processed.
-
-The project is intended for research and demonstration only.
-It must not be used to make diagnoses, prescribe medicines,
-or independently interpret real prescriptions.
-
-## 10. Future Improvements
-
-- Build a larger expert-reviewed Indian clinical abbreviation dataset.
-- Evaluate contextual ambiguity using independent test data.
-- Improve English and Hindi simplification quality.
-- Conduct clinician-led factual consistency and omission evaluation.
-- Benchmark additional small language models.
-
-## 11. Author
-
-MediScribe AI – Healthcare SLM Prototype
+## Reproducibility
+Install the dependencies, run the Streamlit command above, and use the included notebook and artifacts to inspect the data-preparation and retrieval-baseline workflow. Results in this README reflect the recorded project results; unmeasured metrics are explicitly left unreported.
