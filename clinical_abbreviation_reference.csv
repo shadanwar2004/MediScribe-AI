@@ -1,0 +1,21 @@
+abbreviation,expected_expansion,source,requires_clinician_review
+AC,Before meals,Synthetic clinical reference,Yes
+BD,Twice daily,Synthetic clinical reference,Yes
+BP,Blood pressure,Synthetic clinical reference,Yes
+CBC,Complete blood count,Synthetic clinical reference,Yes
+ECG,Electrocardiogram,Synthetic clinical reference,Yes
+HR,Heart rate,Synthetic clinical reference,Yes
+HS,At bedtime,Synthetic clinical reference,Yes
+HB,Haemoglobin,Synthetic clinical reference,Yes
+IM,Intramuscular,Synthetic clinical reference,Yes
+IV,Intravenous,Synthetic clinical reference,Yes
+MRI,Magnetic resonance imaging,Synthetic clinical reference,Yes
+OD,Once daily,Synthetic clinical reference,Yes
+ORS,Oral rehydration solution,Synthetic clinical reference,Yes
+PC,After meals,Synthetic clinical reference,Yes
+PRN,As needed,Synthetic clinical reference,Yes
+QID,Four times daily,Synthetic clinical reference,Yes
+RR,Respiratory rate,Synthetic clinical reference,Yes
+SOS,If required,Synthetic clinical reference,Yes
+SPO2,Peripheral oxygen saturation,Synthetic clinical reference,Yes
+TDS,Three times daily,Synthetic clinical reference,Yes

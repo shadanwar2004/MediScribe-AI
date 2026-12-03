@@ -1,0 +1,17 @@
+{
+    "project": "MediScribe AI",
+    "dataset": "MeDAL sampled dataset",
+    "training_records": 30000,
+    "validation_records": 4985,
+    "test_records": 4972,
+    "tfidf_validation_accuracy_percent": 31.76,
+    "average_validation_similarity": 0.3191,
+    "tfidf_suggestion_accuracy_at_0_30_percent": 40.86,
+    "clinical_reference_test_cases": 100,
+    "clinical_reference_correct": 100,
+    "clinical_reference_accuracy_percent": 100.0,
+    "mandatory_clinician_review_cases": 100,
+    "automatic_authorizations": 0,
+    "context_sensitive_cases": 25,
+    "clinical_validation_status": "Not clinically validated"
+}

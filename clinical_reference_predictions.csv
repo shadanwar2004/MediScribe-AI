@@ -1,0 +1,101 @@
+abbreviation,context,expected_expansion,category,data_type,requires_clinician_review,predicted_expansion,is_correct
+OD,The clinical note mentions OD during patient assessment.,Once daily,Medication frequency context,Synthetic,Yes,once daily,True
+OD,The healthcare professional documented OD in the patient's record.,Once daily,Medication frequency context,Synthetic,Yes,once daily,True
+OD,The discharge note contains the abbreviation OD.,Once daily,Medication frequency context,Synthetic,Yes,once daily,True
+OD,The patient information includes OD in the relevant context.,Once daily,Medication frequency context,Synthetic,Yes,once daily,True
+OD,The medical report refers to OD during routine evaluation.,Once daily,Medication frequency context,Synthetic,Yes,once daily,True
+BD,The clinical note mentions BD during patient assessment.,Twice daily,Medication frequency context,Synthetic,Yes,twice daily,True
+BD,The healthcare professional documented BD in the patient's record.,Twice daily,Medication frequency context,Synthetic,Yes,twice daily,True
+BD,The discharge note contains the abbreviation BD.,Twice daily,Medication frequency context,Synthetic,Yes,twice daily,True
+BD,The patient information includes BD in the relevant context.,Twice daily,Medication frequency context,Synthetic,Yes,twice daily,True
+BD,The medical report refers to BD during routine evaluation.,Twice daily,Medication frequency context,Synthetic,Yes,twice daily,True
+TDS,The clinical note mentions TDS during patient assessment.,Three times daily,Medication frequency context,Synthetic,Yes,three times daily,True
+TDS,The healthcare professional documented TDS in the patient's record.,Three times daily,Medication frequency context,Synthetic,Yes,three times daily,True
+TDS,The discharge note contains the abbreviation TDS.,Three times daily,Medication frequency context,Synthetic,Yes,three times daily,True
+TDS,The patient information includes TDS in the relevant context.,Three times daily,Medication frequency context,Synthetic,Yes,three times daily,True
+TDS,The medical report refers to TDS during routine evaluation.,Three times daily,Medication frequency context,Synthetic,Yes,three times daily,True
+QID,The clinical note mentions QID during patient assessment.,Four times daily,Medication frequency context,Synthetic,Yes,four times daily,True
+QID,The healthcare professional documented QID in the patient's record.,Four times daily,Medication frequency context,Synthetic,Yes,four times daily,True
+QID,The discharge note contains the abbreviation QID.,Four times daily,Medication frequency context,Synthetic,Yes,four times daily,True
+QID,The patient information includes QID in the relevant context.,Four times daily,Medication frequency context,Synthetic,Yes,four times daily,True
+QID,The medical report refers to QID during routine evaluation.,Four times daily,Medication frequency context,Synthetic,Yes,four times daily,True
+HS,The clinical note mentions HS during patient assessment.,At bedtime,Medication timing context,Synthetic,Yes,at bedtime,True
+HS,The healthcare professional documented HS in the patient's record.,At bedtime,Medication timing context,Synthetic,Yes,at bedtime,True
+HS,The discharge note contains the abbreviation HS.,At bedtime,Medication timing context,Synthetic,Yes,at bedtime,True
+HS,The patient information includes HS in the relevant context.,At bedtime,Medication timing context,Synthetic,Yes,at bedtime,True
+HS,The medical report refers to HS during routine evaluation.,At bedtime,Medication timing context,Synthetic,Yes,at bedtime,True
+SOS,The clinical note mentions SOS during patient assessment.,If required,As-needed medication context,Synthetic,Yes,if required,True
+SOS,The healthcare professional documented SOS in the patient's record.,If required,As-needed medication context,Synthetic,Yes,if required,True
+SOS,The discharge note contains the abbreviation SOS.,If required,As-needed medication context,Synthetic,Yes,if required,True
+SOS,The patient information includes SOS in the relevant context.,If required,As-needed medication context,Synthetic,Yes,if required,True
+SOS,The medical report refers to SOS during routine evaluation.,If required,As-needed medication context,Synthetic,Yes,if required,True
+PRN,The clinical note mentions PRN during patient assessment.,As needed,As-needed medication context,Synthetic,Yes,as needed,True
+PRN,The healthcare professional documented PRN in the patient's record.,As needed,As-needed medication context,Synthetic,Yes,as needed,True
+PRN,The discharge note contains the abbreviation PRN.,As needed,As-needed medication context,Synthetic,Yes,as needed,True
+PRN,The patient information includes PRN in the relevant context.,As needed,As-needed medication context,Synthetic,Yes,as needed,True
+PRN,The medical report refers to PRN during routine evaluation.,As needed,As-needed medication context,Synthetic,Yes,as needed,True
+AC,The clinical note mentions AC during patient assessment.,Before meals,Medication timing context,Synthetic,Yes,before meals,True
+AC,The healthcare professional documented AC in the patient's record.,Before meals,Medication timing context,Synthetic,Yes,before meals,True
+AC,The discharge note contains the abbreviation AC.,Before meals,Medication timing context,Synthetic,Yes,before meals,True
+AC,The patient information includes AC in the relevant context.,Before meals,Medication timing context,Synthetic,Yes,before meals,True
+AC,The medical report refers to AC during routine evaluation.,Before meals,Medication timing context,Synthetic,Yes,before meals,True
+PC,The clinical note mentions PC during patient assessment.,After meals,Medication timing context,Synthetic,Yes,after meals,True
+PC,The healthcare professional documented PC in the patient's record.,After meals,Medication timing context,Synthetic,Yes,after meals,True
+PC,The discharge note contains the abbreviation PC.,After meals,Medication timing context,Synthetic,Yes,after meals,True
+PC,The patient information includes PC in the relevant context.,After meals,Medication timing context,Synthetic,Yes,after meals,True
+PC,The medical report refers to PC during routine evaluation.,After meals,Medication timing context,Synthetic,Yes,after meals,True
+BP,The clinical note mentions BP during patient assessment.,Blood pressure,Vital signs context,Synthetic,Yes,blood pressure,True
+BP,The healthcare professional documented BP in the patient's record.,Blood pressure,Vital signs context,Synthetic,Yes,blood pressure,True
+BP,The discharge note contains the abbreviation BP.,Blood pressure,Vital signs context,Synthetic,Yes,blood pressure,True
+BP,The patient information includes BP in the relevant context.,Blood pressure,Vital signs context,Synthetic,Yes,blood pressure,True
+BP,The medical report refers to BP during routine evaluation.,Blood pressure,Vital signs context,Synthetic,Yes,blood pressure,True
+HR,The clinical note mentions HR during patient assessment.,Heart rate,Vital signs context,Synthetic,Yes,heart rate,True
+HR,The healthcare professional documented HR in the patient's record.,Heart rate,Vital signs context,Synthetic,Yes,heart rate,True
+HR,The discharge note contains the abbreviation HR.,Heart rate,Vital signs context,Synthetic,Yes,heart rate,True
+HR,The patient information includes HR in the relevant context.,Heart rate,Vital signs context,Synthetic,Yes,heart rate,True
+HR,The medical report refers to HR during routine evaluation.,Heart rate,Vital signs context,Synthetic,Yes,heart rate,True
+RR,The clinical note mentions RR during patient assessment.,Respiratory rate,Vital signs context,Synthetic,Yes,respiratory rate,True
+RR,The healthcare professional documented RR in the patient's record.,Respiratory rate,Vital signs context,Synthetic,Yes,respiratory rate,True
+RR,The discharge note contains the abbreviation RR.,Respiratory rate,Vital signs context,Synthetic,Yes,respiratory rate,True
+RR,The patient information includes RR in the relevant context.,Respiratory rate,Vital signs context,Synthetic,Yes,respiratory rate,True
+RR,The medical report refers to RR during routine evaluation.,Respiratory rate,Vital signs context,Synthetic,Yes,respiratory rate,True
+SpO2,The clinical note mentions SpO2 during patient assessment.,Peripheral oxygen saturation,Oxygen monitoring context,Synthetic,Yes,peripheral oxygen saturation,True
+SpO2,The healthcare professional documented SpO2 in the patient's record.,Peripheral oxygen saturation,Oxygen monitoring context,Synthetic,Yes,peripheral oxygen saturation,True
+SpO2,The discharge note contains the abbreviation SpO2.,Peripheral oxygen saturation,Oxygen monitoring context,Synthetic,Yes,peripheral oxygen saturation,True
+SpO2,The patient information includes SpO2 in the relevant context.,Peripheral oxygen saturation,Oxygen monitoring context,Synthetic,Yes,peripheral oxygen saturation,True
+SpO2,The medical report refers to SpO2 during routine evaluation.,Peripheral oxygen saturation,Oxygen monitoring context,Synthetic,Yes,peripheral oxygen saturation,True
+ECG,The clinical note mentions ECG during patient assessment.,Electrocardiogram,Cardiac examination context,Synthetic,Yes,electrocardiogram,True
+ECG,The healthcare professional documented ECG in the patient's record.,Electrocardiogram,Cardiac examination context,Synthetic,Yes,electrocardiogram,True
+ECG,The discharge note contains the abbreviation ECG.,Electrocardiogram,Cardiac examination context,Synthetic,Yes,electrocardiogram,True
+ECG,The patient information includes ECG in the relevant context.,Electrocardiogram,Cardiac examination context,Synthetic,Yes,electrocardiogram,True
+ECG,The medical report refers to ECG during routine evaluation.,Electrocardiogram,Cardiac examination context,Synthetic,Yes,electrocardiogram,True
+CBC,The clinical note mentions CBC during patient assessment.,Complete blood count,Laboratory investigation context,Synthetic,Yes,complete blood count,True
+CBC,The healthcare professional documented CBC in the patient's record.,Complete blood count,Laboratory investigation context,Synthetic,Yes,complete blood count,True
+CBC,The discharge note contains the abbreviation CBC.,Complete blood count,Laboratory investigation context,Synthetic,Yes,complete blood count,True
+CBC,The patient information includes CBC in the relevant context.,Complete blood count,Laboratory investigation context,Synthetic,Yes,complete blood count,True
+CBC,The medical report refers to CBC during routine evaluation.,Complete blood count,Laboratory investigation context,Synthetic,Yes,complete blood count,True
+Hb,The clinical note mentions Hb during patient assessment.,Haemoglobin,Blood test context,Synthetic,Yes,haemoglobin,True
+Hb,The healthcare professional documented Hb in the patient's record.,Haemoglobin,Blood test context,Synthetic,Yes,haemoglobin,True
+Hb,The discharge note contains the abbreviation Hb.,Haemoglobin,Blood test context,Synthetic,Yes,haemoglobin,True
+Hb,The patient information includes Hb in the relevant context.,Haemoglobin,Blood test context,Synthetic,Yes,haemoglobin,True
+Hb,The medical report refers to Hb during routine evaluation.,Haemoglobin,Blood test context,Synthetic,Yes,haemoglobin,True
+IV,The clinical note mentions IV during patient assessment.,Intravenous,Treatment route context,Synthetic,Yes,intravenous,True
+IV,The healthcare professional documented IV in the patient's record.,Intravenous,Treatment route context,Synthetic,Yes,intravenous,True
+IV,The discharge note contains the abbreviation IV.,Intravenous,Treatment route context,Synthetic,Yes,intravenous,True
+IV,The patient information includes IV in the relevant context.,Intravenous,Treatment route context,Synthetic,Yes,intravenous,True
+IV,The medical report refers to IV during routine evaluation.,Intravenous,Treatment route context,Synthetic,Yes,intravenous,True
+IM,The clinical note mentions IM during patient assessment.,Intramuscular,Treatment route context,Synthetic,Yes,intramuscular,True
+IM,The healthcare professional documented IM in the patient's record.,Intramuscular,Treatment route context,Synthetic,Yes,intramuscular,True
+IM,The discharge note contains the abbreviation IM.,Intramuscular,Treatment route context,Synthetic,Yes,intramuscular,True
+IM,The patient information includes IM in the relevant context.,Intramuscular,Treatment route context,Synthetic,Yes,intramuscular,True
+IM,The medical report refers to IM during routine evaluation.,Intramuscular,Treatment route context,Synthetic,Yes,intramuscular,True
+ORS,The clinical note mentions ORS during patient assessment.,Oral rehydration solution,Hydration context,Synthetic,Yes,oral rehydration solution,True
+ORS,The healthcare professional documented ORS in the patient's record.,Oral rehydration solution,Hydration context,Synthetic,Yes,oral rehydration solution,True
+ORS,The discharge note contains the abbreviation ORS.,Oral rehydration solution,Hydration context,Synthetic,Yes,oral rehydration solution,True
+ORS,The patient information includes ORS in the relevant context.,Oral rehydration solution,Hydration context,Synthetic,Yes,oral rehydration solution,True
+ORS,The medical report refers to ORS during routine evaluation.,Oral rehydration solution,Hydration context,Synthetic,Yes,oral rehydration solution,True
+MRI,The clinical note mentions MRI during patient assessment.,Magnetic resonance imaging,Radiology examination context,Synthetic,Yes,magnetic resonance imaging,True
+MRI,The healthcare professional documented MRI in the patient's record.,Magnetic resonance imaging,Radiology examination context,Synthetic,Yes,magnetic resonance imaging,True
+MRI,The discharge note contains the abbreviation MRI.,Magnetic resonance imaging,Radiology examination context,Synthetic,Yes,magnetic resonance imaging,True
+MRI,The patient information includes MRI in the relevant context.,Magnetic resonance imaging,Radiology examination context,Synthetic,Yes,magnetic resonance imaging,True
+MRI,The medical report refers to MRI during routine evaluation.,Magnetic resonance imaging,Radiology examination context,Synthetic,Yes,magnetic resonance imaging,True

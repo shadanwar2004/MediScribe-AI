@@ -1,0 +1,101 @@
+abbreviation,context,expected_expansion,predicted_expansion,top1_correct,top5_correct
+OD,The clinical note mentions OD during patient assessment.,once daily,oocyte donation,False,False
+OD,The healthcare professional documented OD in the patient's record.,once daily,orthostatic dysregulation,False,False
+OD,The discharge note contains the abbreviation OD.,once daily,orthostatic dysregulation,False,False
+OD,The patient information includes OD in the relevant context.,once daily,orthostatic dysregulation,False,False
+OD,The medical report refers to OD during routine evaluation.,once daily,latent inhibition,False,False
+BD,The clinical note mentions BD during patient assessment.,twice daily,brownian dynamics,False,False
+BD,The healthcare professional documented BD in the patient's record.,twice daily,behcets disease,False,False
+BD,The discharge note contains the abbreviation BD.,twice daily,brownian dynamics,False,False
+BD,The patient information includes BD in the relevant context.,twice daily,behcets disease,False,False
+BD,The medical report refers to BD during routine evaluation.,twice daily,latent inhibition,False,False
+TDS,The clinical note mentions TDS during patient assessment.,three times daily,total diet study,False,False
+TDS,The healthcare professional documented TDS in the patient's record.,three times daily,total diet study,False,False
+TDS,The discharge note contains the abbreviation TDS.,three times daily,total diet study,False,False
+TDS,The patient information includes TDS in the relevant context.,three times daily,total diet study,False,False
+TDS,The medical report refers to TDS during routine evaluation.,three times daily,total diet study,False,False
+QID,The clinical note mentions QID during patient assessment.,four times daily,laser fluorescence,False,False
+QID,The healthcare professional documented QID in the patient's record.,four times daily,healthcare worker,False,False
+QID,The discharge note contains the abbreviation QID.,four times daily,health technology assessment,False,False
+QID,The patient information includes QID in the relevant context.,four times daily,radiosurgery,False,False
+QID,The medical report refers to QID during routine evaluation.,four times daily,latent inhibition,False,False
+HS,The clinical note mentions HS during patient assessment.,at bedtime,healthy subjects,False,False
+HS,The healthcare professional documented HS in the patient's record.,at bedtime,healthy smokers,False,False
+HS,The discharge note contains the abbreviation HS.,at bedtime,hypertrophic scar,False,False
+HS,The patient information includes HS in the relevant context.,at bedtime,healthy smokers,False,False
+HS,The medical report refers to HS during routine evaluation.,at bedtime,latent inhibition,False,False
+SOS,The clinical note mentions SOS during patient assessment.,if required,swedish obese subjects,False,False
+SOS,The healthcare professional documented SOS in the patient's record.,if required,swedish obese subjects,False,False
+SOS,The discharge note contains the abbreviation SOS.,if required,swedish obese subjects,False,False
+SOS,The patient information includes SOS in the relevant context.,if required,swedish obese subjects,False,False
+SOS,The medical report refers to SOS during routine evaluation.,if required,swedish obese subjects,False,False
+PRN,The clinical note mentions PRN during patient assessment.,as needed,paramedian reticular nucleus,False,False
+PRN,The healthcare professional documented PRN in the patient's record.,as needed,paramedian reticular nucleus,False,False
+PRN,The discharge note contains the abbreviation PRN.,as needed,paramedian reticular nucleus,False,False
+PRN,The patient information includes PRN in the relevant context.,as needed,paramedian reticular nucleus,False,False
+PRN,The medical report refers to PRN during routine evaluation.,as needed,paramedian reticular nucleus,False,False
+AC,The clinical note mentions AC during patient assessment.,before meals,attenuation correction,False,False
+AC,The healthcare professional documented AC in the patient's record.,before meals,adherent cells,False,False
+AC,The discharge note contains the abbreviation AC.,before meals,attenuation correction,False,False
+AC,The patient information includes AC in the relevant context.,before meals,adherent cells,False,False
+AC,The medical report refers to AC during routine evaluation.,before meals,latent inhibition,False,False
+PC,The clinical note mentions PC during patient assessment.,after meals,cricopharyngeal,False,False
+PC,The healthcare professional documented PC in the patient's record.,after meals,cricopharyngeal,False,False
+PC,The discharge note contains the abbreviation PC.,after meals,pancreatic cancer cell line,False,False
+PC,The patient information includes PC in the relevant context.,after meals,cricopharyngeal,False,False
+PC,The medical report refers to PC during routine evaluation.,after meals,latent inhibition,False,False
+BP,The clinical note mentions BP during patient assessment.,blood pressure,blastic phase,False,False
+BP,The healthcare professional documented BP in the patient's record.,blood pressure,bullous pemphigoid,False,False
+BP,The discharge note contains the abbreviation BP.,blood pressure,benzophenone,False,False
+BP,The patient information includes BP in the relevant context.,blood pressure,bullous pemphigoid,False,False
+BP,The medical report refers to BP during routine evaluation.,blood pressure,backpropagation,False,False
+HR,The clinical note mentions HR during patient assessment.,heart rate,myelin basic protein,False,False
+HR,The healthcare professional documented HR in the patient's record.,heart rate,hypersensitive reaction,False,False
+HR,The discharge note contains the abbreviation HR.,heart rate,hypersensitive reaction,False,False
+HR,The patient information includes HR in the relevant context.,heart rate,hypersensitive reaction,False,False
+HR,The medical report refers to HR during routine evaluation.,heart rate,latent inhibition,False,False
+RR,The clinical note mentions RR during patient assessment.,respiratory rate,roundup ready,False,False
+RR,The healthcare professional documented RR in the patient's record.,respiratory rate,roundup ready,False,False
+RR,The discharge note contains the abbreviation RR.,respiratory rate,roundup ready,False,False
+RR,The patient information includes RR in the relevant context.,respiratory rate,roundup ready,False,False
+RR,The medical report refers to RR during routine evaluation.,respiratory rate,roundup ready,False,False
+SpO2,The clinical note mentions SpO2 during patient assessment.,peripheral oxygen saturation,laser fluorescence,False,False
+SpO2,The healthcare professional documented SpO2 in the patient's record.,peripheral oxygen saturation,healthcare worker,False,False
+SpO2,The discharge note contains the abbreviation SpO2.,peripheral oxygen saturation,health technology assessment,False,False
+SpO2,The patient information includes SpO2 in the relevant context.,peripheral oxygen saturation,radiosurgery,False,False
+SpO2,The medical report refers to SpO2 during routine evaluation.,peripheral oxygen saturation,latent inhibition,False,False
+ECG,The clinical note mentions ECG during patient assessment.,electrocardiogram,exercise electrocardiography,False,False
+ECG,The healthcare professional documented ECG in the patient's record.,electrocardiogram,exercise electrocardiography,False,False
+ECG,The discharge note contains the abbreviation ECG.,electrocardiogram,electrocardiographically,False,False
+ECG,The patient information includes ECG in the relevant context.,electrocardiogram,exercise electrocardiography,False,False
+ECG,The medical report refers to ECG during routine evaluation.,electrocardiogram,latent inhibition,False,False
+CBC,The clinical note mentions CBC during patient assessment.,complete blood count,cannabichromene,False,True
+CBC,The healthcare professional documented CBC in the patient's record.,complete blood count,cannabichromene,False,True
+CBC,The discharge note contains the abbreviation CBC.,complete blood count,cannabichromene,False,True
+CBC,The patient information includes CBC in the relevant context.,complete blood count,cannabichromene,False,True
+CBC,The medical report refers to CBC during routine evaluation.,complete blood count,cannabichromene,False,True
+Hb,The clinical note mentions Hb during patient assessment.,haemoglobin,hypocrellin b,False,False
+Hb,The healthcare professional documented Hb in the patient's record.,haemoglobin,hypocrellin b,False,False
+Hb,The discharge note contains the abbreviation Hb.,haemoglobin,hypocrellin b,False,False
+Hb,The patient information includes Hb in the relevant context.,haemoglobin,hypocrellin b,False,False
+Hb,The medical report refers to Hb during routine evaluation.,haemoglobin,latent inhibition,False,False
+IV,The clinical note mentions IV during patient assessment.,intravenous,ferric ion,False,False
+IV,The healthcare professional documented IV in the patient's record.,intravenous,ferric ion,False,False
+IV,The discharge note contains the abbreviation IV.,intravenous,ferric ion,False,False
+IV,The patient information includes IV in the relevant context.,intravenous,ferric ion,False,False
+IV,The medical report refers to IV during routine evaluation.,intravenous,latent inhibition,False,False
+IM,The clinical note mentions IM during patient assessment.,intramuscular,infectious mononucleosis,False,False
+IM,The healthcare professional documented IM in the patient's record.,intramuscular,mcurrent,False,False
+IM,The discharge note contains the abbreviation IM.,intramuscular,inner medulla,False,False
+IM,The patient information includes IM in the relevant context.,intramuscular,mcurrent,False,False
+IM,The medical report refers to IM during routine evaluation.,intramuscular,latent inhibition,False,False
+ORS,The clinical note mentions ORS during patient assessment.,oral rehydration solution,operating rooms,False,False
+ORS,The healthcare professional documented ORS in the patient's record.,oral rehydration solution,operating rooms,False,False
+ORS,The discharge note contains the abbreviation ORS.,oral rehydration solution,operating rooms,False,False
+ORS,The patient information includes ORS in the relevant context.,oral rehydration solution,operating rooms,False,False
+ORS,The medical report refers to ORS during routine evaluation.,oral rehydration solution,operating rooms,False,False
+MRI,The clinical note mentions MRI during patient assessment.,magnetic resonance imaging,research institute,False,False
+MRI,The healthcare professional documented MRI in the patient's record.,magnetic resonance imaging,diagnostic accuracy,False,False
+MRI,The discharge note contains the abbreviation MRI.,magnetic resonance imaging,research institute,False,False
+MRI,The patient information includes MRI in the relevant context.,magnetic resonance imaging,diagnostic accuracy,False,False
+MRI,The medical report refers to MRI during routine evaluation.,magnetic resonance imaging,latent inhibition,False,False
